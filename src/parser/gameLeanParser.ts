@@ -5,7 +5,7 @@ import { LevelData, WorldEdge } from './types'
 /**
  * Find the main game .lean file (Game.lean or <DirName>.lean).
  */
-function findGameLean(gameRoot: string): string | null {
+export function findGameLean(gameRoot: string): string | null {
   const dirName = path.basename(gameRoot)
   for (const candidate of ['Game.lean', `${dirName}.lean`]) {
     const p = path.join(gameRoot, candidate)

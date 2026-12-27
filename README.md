@@ -20,7 +20,7 @@ Play [lean4game](https://github.com/leanprover-community/lean4game) math games d
 ## Getting Started
 
 1. **Open game** — run `Lean Game: Open Game` (Ctrl+Shift+P) and select the game's root directory (the folder containing `Game.lean`)
-2. The extension scans `Game/Levels/` for all levels, generates solution stub files under `Solutions/`, and opens the world tree
+2. The extension scans `Game/Levels/` for the levels that `Game.lean` imports, generates solution stub files under `Solutions/`, and opens the world tree
 3. **Open a level** — click any level dot in the world tree, or open a file from `Solutions/` directly
 4. **Write your proof** — replace `sorry` with your tactic proof; the game panel updates live as Lean checks it
 5. **Navigate** — use the world tree or the "Next Level" button in the game panel

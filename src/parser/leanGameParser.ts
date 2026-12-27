@@ -1,6 +1,8 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import { GameHint, LevelData } from './types'
+import { findGameLean } from './gameLeanParser'
+import { findImportedFiles } from './moduleImports'
 
 // ─── String extraction helpers ───────────────────────────────────────────────
 
@@ -446,12 +448,27 @@ function computeSolutionPath(sourceFilePath: string, gameRoot: string): string {
 }
 
 /**
+ * Find the level files that belong to the game, i.e. those its main file
+ * imports. Repositories often keep old or unfinished levels alongside them;
+ * Lake never builds those, so solutions importing them could not compile.
+ * Falls back to every level file if the imports lead to none.
+ */
+function findLevelFiles(gameRoot: string): string[] {
+  const files    = findLeanFiles(path.join(gameRoot, 'Game', 'Levels'))
+  const gameLean = findGameLean(gameRoot)
+  if (!gameLean) return files
+
+  const imported = findImportedFiles(gameRoot, gameLean)
+  const used     = files.filter((f) => imported.has(f))
+  return used.length > 0 ? used : files
+}
+
+/**
  * Parse all level files in a game directory.
  * Returns only files that contain a Statement.
  */
 export function parseGameDirectory(gameRoot: string): LevelData[] {
-  const levelsDir = path.join(gameRoot, 'Game', 'Levels')
-  const files = findLeanFiles(levelsDir)
+  const files = findLevelFiles(gameRoot)
 
   const levels: LevelData[] = []
   for (const file of files) {
