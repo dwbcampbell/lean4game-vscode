@@ -34,6 +34,7 @@ function tryCloseSingleLine(rest: string): string | null {
  * space, e.g. the `"..."` part of `Title "Problem 1"`).
  *
  * - Trims leading/trailing whitespace from lineRest.
+ * - If nothing follows the keyword, the string may start on a later line.
  * - If it starts with `"` tries single-line extraction.
  * - If single-line fails (multi-line string), sets `multiLineAccum` state and
  *   returns `{ value: null, multiLine: true }` so the caller can switch modes.
@@ -51,7 +52,12 @@ function extractLeanString(
   startIdx: number,
   lineRest: string,
 ): ExtractResult {
-  const trimmed = lineRest.trimStart()
+  let openIdx = startIdx
+  let trimmed = lineRest.trimStart()
+  while (trimmed === '' && openIdx + 1 < lines.length) {
+    openIdx++
+    trimmed = lines[openIdx].trimStart()
+  }
   if (!trimmed.startsWith('"')) {
     return { value: null, multiLine: false, endIdx: startIdx }
   }
@@ -59,7 +65,7 @@ function extractLeanString(
   const afterQuote = trimmed.slice(1)
   const single = tryCloseSingleLine(afterQuote)
   if (single !== null) {
-    return { value: single, multiLine: false, endIdx: startIdx }
+    return { value: single, multiLine: false, endIdx: openIdx }
   }
 
   // Multi-line: accumulate until we find a line containing the closing "
@@ -69,7 +75,7 @@ function extractLeanString(
   // Note: intermediate lines must be unescaped (e.g. \\\\ → \\) since
   // tryCloseSingleLine only processes lines that contain the closing quote.
   let accum = unescapeLeanString(afterQuote) + '\n'
-  let i = startIdx + 1
+  let i = openIdx + 1
   while (i < lines.length) {
     const line = lines[i]
     const closed = tryCloseSingleLine(line)
@@ -323,6 +329,16 @@ export function parseLevelFile(
       continue
     }
 
+    // ── Block comment /- ... -/ (may nest) — skip, it can hold unused level text ──
+    if (trimmed.startsWith('/-')) {
+      let depth = 0
+      do {
+        for (const [token] of lines[i].matchAll(/\/-|-\//g)) depth += token === '/-' ? 1 : -1
+        i++
+      } while (depth > 0 && i < lines.length)
+      continue
+    }
+
     // ── import ──
     if (trimmed.startsWith('import ')) {
       pendingDocstring = ''
@@ -360,8 +376,8 @@ export function parseLevelFile(
     }
 
     // ── Introduction ──
-    if (trimmed.startsWith('Introduction ')) {
-      const rest = trimmed.slice('Introduction '.length)
+    if (/^Introduction(\s|$)/.test(trimmed)) {
+      const rest = trimmed.slice('Introduction'.length)
       const res = extractLeanString(lines, i, rest)
       if (res.value !== null) introduction = res.value
       i = res.endIdx + 1
@@ -370,8 +386,8 @@ export function parseLevelFile(
     }
 
     // ── Conclusion ──
-    if (trimmed.startsWith('Conclusion ')) {
-      const rest = trimmed.slice('Conclusion '.length)
+    if (/^Conclusion(\s|$)/.test(trimmed)) {
+      const rest = trimmed.slice('Conclusion'.length)
       const res = extractLeanString(lines, i, rest)
       if (res.value !== null) conclusion = res.value
       i = res.endIdx + 1
