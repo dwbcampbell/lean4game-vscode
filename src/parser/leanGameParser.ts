@@ -1,5 +1,6 @@
 import * as fs from 'fs'
 import * as path from 'path'
+import { extractScopeCommands } from './scopeCommands'
 import { GameHint, LevelData } from './types'
 
 // ─── String extraction helpers ───────────────────────────────────────────────
@@ -278,6 +279,7 @@ export function parseLevelFile(
   let introduction = ''
   let conclusion = ''
   let statementDocstring = ''
+  let scopeCommands: string[] = []
   let statementSignature = ''
   let hints: GameHint[] = []
   let hasStatement = false
@@ -384,6 +386,7 @@ export function parseLevelFile(
       hasStatement = true
       statementDocstring = pendingDocstring
       pendingDocstring = ''
+      scopeCommands = extractScopeCommands(lines.slice(0, i).join('\n'))
 
       const result = extractStatementAndProof(lines, i)
       statementSignature = result.signature
@@ -407,6 +410,7 @@ export function parseLevelFile(
     title,
     introduction,
     statementDocstring,
+    scopeCommands,
     statementSignature,
     hints,
     conclusion,

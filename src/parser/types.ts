@@ -14,6 +14,8 @@ export interface LevelData {
   title: string;
   introduction: string;
   statementDocstring: string;
+  /** `namespace`, `open`, `variable`, … commands in effect at the Statement */
+  scopeCommands: string[];
   /** Everything from "Statement" up to and including ":= by" */
   statementSignature: string;
   hints: GameHint[];

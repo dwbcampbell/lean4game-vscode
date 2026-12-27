@@ -30,6 +30,7 @@ Play [lean4game](https://github.com/leanprover-community/lean4game) math games d
 Solution files are generated at `<game-root>/Solutions/<world>/<level>.lean`. Each file:
 
 - Imports its corresponding source level file (so all game definitions are in scope)
+- Repeats the level's `namespace`, `open` and `variable` commands, so names resolve as they do in the game
 - Contains a `theorem lean_game_solution` stub with `sorry` as the initial proof body
 - Is never overwritten when you reopen the game — your proofs are preserved
 

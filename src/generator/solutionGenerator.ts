@@ -29,7 +29,9 @@ function statementToTheorem(sig: string): string {
 /**
  * Generate the content of a solution stub file for the given level.
  * Imports the source level file (not just Game.Metadata) so that all
- * definitions used in the statement (e.g. SeqLim) are in scope.
+ * definitions used in the statement (e.g. SeqLim) are in scope, and repeats
+ * the source's `namespace`, `open`, `variable`, … commands, which an import
+ * does not carry over.
  */
 function generateSolutionContent(level: LevelData): string {
   const importPath = computeImportPath(level.sourceFilePath)
@@ -39,6 +41,10 @@ function generateSolutionContent(level: LevelData): string {
     `import ${importPath}`,
     '',
   ]
+
+  if (level.scopeCommands.length > 0) {
+    lines.push(...level.scopeCommands, '')
+  }
 
   if (level.statementDocstring) {
     lines.push(`/-- ${level.statementDocstring} -/`)
